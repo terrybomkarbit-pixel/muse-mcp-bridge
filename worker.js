@@ -204,7 +204,7 @@ async function handleBel(request, env, nama) {
     });
   }
   if (request.method === "POST") {
-    const tokens = parseTokens(env.TOKENS);
+    const tokens = parseTokens([env.TOKENS, env.BEL_TOKENS].filter(Boolean).join(","));
     const auth = request.headers.get("Authorization") || "";
     const me = auth.startsWith("Bearer ") ? tokens.get(auth.slice(7)) : undefined;
     if (!["muse", "ren", "boss"].includes(me)) return json({ error: "unauthorized" }, 401, { "WWW-Authenticate": "Bearer" });
