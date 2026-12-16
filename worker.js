@@ -21,7 +21,7 @@ const SCHEMA = [
     updated_at REAL NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS tasks_queue ON tasks(recipient, status, created_at)`,
   // Signal bells for the Discord office: one counter per employee agent.
-  // A token-free watcher polls GET /bel/<name>; only the muse agent may ring.
+  // A token-free watcher polls GET /bel/<name>; muse, ren and boss may ring.
   `CREATE TABLE IF NOT EXISTS bel (
     nama TEXT PRIMARY KEY,
     angka INTEGER NOT NULL DEFAULT 0,
@@ -190,7 +190,7 @@ async function ensureSchema(env) {
 }
 
 // /bel/<nama>: GET reads the bell as plain text ("bel-<nama>: <angka>"),
-// POST rings it (muse agent only) and may carry a short JSON {"pesan": "..."}.
+// POST rings it (muse, ren or boss token) and may carry a short JSON {"pesan": "..."}.
 async function handleBel(request, env, nama) {
   if (!/^[a-z0-9][a-z0-9-]{0,31}$/.test(nama)) return new Response(null, { status: 404 });
   await ensureSchema(env);
@@ -207,7 +207,7 @@ async function handleBel(request, env, nama) {
     const tokens = parseTokens(env.TOKENS);
     const auth = request.headers.get("Authorization") || "";
     const me = auth.startsWith("Bearer ") ? tokens.get(auth.slice(7)) : undefined;
-    if (me !== "muse") return json({ error: "unauthorized" }, 401, { "WWW-Authenticate": "Bearer" });
+    if (!["muse", "ren", "boss"].includes(me)) return json({ error: "unauthorized" }, 401, { "WWW-Authenticate": "Bearer" });
     let pesan = null;
     const text = await request.text();
     if (text) {
