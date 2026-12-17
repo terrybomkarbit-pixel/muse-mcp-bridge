@@ -239,7 +239,7 @@ export default {
     if (request.method === "DELETE") return new Response(null, { status: 204 });
     if (request.method !== "POST") return new Response(null, { status: 405 });
 
-    const tokens = parseTokens(env.TOKENS);
+    const tokens = parseTokens([env.TOKENS, env.BEL_TOKENS].filter(Boolean).join(","));
     if (tokens.size === 0) return json({ error: 'server not configured: set the TOKENS secret to "claude:<token>,muse:<token>"' }, 500);
     const auth = request.headers.get("Authorization") || "";
     const me = auth.startsWith("Bearer ") ? tokens.get(auth.slice(7)) : undefined;
